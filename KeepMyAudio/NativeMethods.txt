@@ -1,0 +1,16 @@
+CoCreateInstance
+IMMDeviceEnumerator
+IMMDevice
+IMMDeviceCollection
+IPropertyStore
+PropVariantToStringAlloc
+PropVariantClear
+CoTaskMemFree
+PKEY_Device_FriendlyName
+PKEY_Device_DeviceDesc
+DEVICE_STATE
+EDataFlow
+ERole
+IPersistFile
+IShellLinkW
+ShellLink

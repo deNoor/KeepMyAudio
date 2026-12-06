@@ -1,0 +1,44 @@
+name: create release files
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+env:
+  OUTPUT_ROOT: ./output
+  VERSION: ${{github.ref_name}}
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    concurrency:
+      group: release-${{github.ref_name}}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+      - name: install SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: latest
+      - name: dotnet publish
+        run: >-
+          dotnet publish ./KeepMyAudio/KeepMyAudio.csproj
+          --configuration Release
+          --runtime win-x64
+          --property:EnableWindowsTargeting=true
+          --property:PublishSingleFile=true
+          --property:PublishSelfContained=false
+          --property:Version=${{env.VERSION}}
+          --output ${{env.OUTPUT_ROOT}}/KeepMyAudio-${{env.VERSION}}
+      - name: zip
+        run: |
+          Set-Location -Path "${{env.OUTPUT_ROOT}}"
+          Compress-Archive -Path "KeepMyAudio-${{env.VERSION}}" -DestinationPath "KeepMyAudio-${{env.VERSION}}.zip" -Force
+      - name: upload
+        uses: softprops/action-gh-release@v3
+        with:
+          files: ${{env.OUTPUT_ROOT}}/*.zip
